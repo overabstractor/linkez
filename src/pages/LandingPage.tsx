@@ -6,7 +6,7 @@ import { GraffitiTexture } from '@/components/common/GraffitiTexture'
 import {
   Link2, BarChart3, Bell, Radio, Palette, Smartphone,
   Zap, ArrowRight, Sparkles, Shield, Eye, MousePointerClick,
-  Layers, Globe, ChevronRight,
+  Layers, Globe,
 } from 'lucide-react'
 
 const features = [
