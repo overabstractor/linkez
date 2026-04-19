@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx vite:*)",
+      "Bash(node -e \"const m = require\\(''@icons-pack/react-simple-icons''\\); const names = Object.keys\\(m\\).filter\\(k => k.toLowerCase\\(\\).includes\\(''linkedin''\\)\\); console.log\\(names\\)\")",
+      "Bash(node -e \"const m = require\\(''lucide-react''\\); console.log\\(Object.keys\\(m\\).filter\\(k => k.toLowerCase\\(\\).includes\\(''github''\\) || k.toLowerCase\\(\\).includes\\(''chrome''\\)\\).join\\('', ''\\)\\)\")",
+      "Bash(node -e \"import\\(''lucide-react''\\).then\\(m => { const keys = Object.keys\\(m\\).filter\\(k => /github|chrome|user/i.test\\(k\\)\\).slice\\(0,20\\); console.log\\(keys.join\\('', ''\\)\\)}\\)\")",
+      "Bash(node -e \"import\\(''lucide-react''\\).then\\(m => { const keys = Object.keys\\(m\\).filter\\(k => /^[A-Z][a-z]/.test\\(k\\) && !k.startsWith\\(''Lucide''\\)\\).sort\\(\\); console.log\\(keys.length, ''icons''\\); console.log\\(keys.filter\\(k => /log|sign|key|lock|globe|mail|user|plus|arrow|external/i.test\\(k\\)\\).join\\('', ''\\)\\)}\\)\")",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(rm -f .env.example)",
+      "Bash(rm -f src/hooks/useTheme.ts)",
+      "Bash(node -e \"import\\(''@icons-pack/react-simple-icons''\\).then\\(m => { const check = [''SiDiscord'',''SiTiktok'',''SiTwitch'',''SiYoutube'',''SiInstagram'',''SiX'',''SiGithub'',''SiSpotify'',''SiReddit'',''SiSnapchat'',''SiFacebook'',''SiPatreon'',''SiKofi'',''SiSteam'',''SiThreads'',''SiPinterest'',''SiWhatsapp'',''SiTelegram'']; const missing = check.filter\\(k => !m[k]\\); console.log\\(missing.length ? ''Missing: '' + missing.join\\('', ''\\) : ''All icons available''\\) }\\)\")"
+    ]
+  }
+}

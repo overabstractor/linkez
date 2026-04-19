@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Username lookup - public read, owner create/delete
+    match /usernames/{username} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // User data
+    match /users/{userId} {
+
+      // Profile - public read, owner write
+      match /profile/{doc} {
+        allow read: if true;
+        allow write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // Links - public read, owner write
+      match /links/{linkId} {
+        allow read: if true;
+        allow write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // Status - public read (for live badge), owner write
+      match /status/{doc} {
+        allow read: if true;
+        allow write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // Streaming config - public read (for embed), owner write
+      match /streaming/{doc} {
+        allow read: if true;
+        allow write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // Analytics - public write (for visitor tracking), owner read
+      match /analytics/{date} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if true;
+      }
+    }
+  }
+}
