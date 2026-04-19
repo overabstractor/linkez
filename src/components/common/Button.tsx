@@ -1,16 +1,17 @@
-import { forwardRef, type ButtonHTMLAttributes } from 'react'
+import { forwardRef } from 'react'
 import { motion, type HTMLMotionProps } from 'framer-motion'
 import clsx from 'clsx'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'neon' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
-interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'size'> {
+interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'size' | 'children'> {
   variant?: Variant
   size?: Size
   neonColor?: 'lime' | 'magenta' | 'cyan' | 'orange' | 'purple'
   loading?: boolean
   icon?: React.ReactNode
+  children?: React.ReactNode
 }
 
 const variantStyles: Record<Variant, string> = {

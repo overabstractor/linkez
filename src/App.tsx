@@ -15,14 +15,6 @@ function Loader() {
   )
 }
 
-function AuthGate({ children }: { children: React.ReactNode }) {
-  const { user, loading, needsOnboarding } = useAuth()
-  if (loading) return <Loader />
-  if (!user) return <Navigate to="/admin" replace />
-  if (needsOnboarding) return <Navigate to="/onboarding" replace />
-  return <>{children}</>
-}
-
 function OnboardingGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
   if (loading) return <Loader />
