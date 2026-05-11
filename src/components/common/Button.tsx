@@ -18,7 +18,7 @@ const variantStyles: Record<Variant, string> = {
   primary: 'bg-neon-purple hover:bg-neon-purple/90 text-white shadow-neon-purple/20',
   secondary: 'bg-surface hover:bg-surface-hover border border-border text-text-primary',
   ghost: 'bg-transparent hover:bg-surface text-text-secondary hover:text-text-primary',
-  neon: 'bg-transparent border-2 text-white',
+  neon: 'bg-transparent border-2',
   danger: 'bg-error/10 hover:bg-error/20 border border-error/30 text-error',
 }
 

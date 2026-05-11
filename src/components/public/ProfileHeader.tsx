@@ -22,7 +22,10 @@ interface ProfileData {
   socialPosition?: 'top' | 'bottom'
 }
 
-const ICONS: Record<string, { icon: React.ComponentType<{ size?: number; style?: React.CSSProperties }>, color: string }> = {
+const ICONS: Record<
+  string,
+  { icon: React.ComponentType<{ size?: number; style?: React.CSSProperties }>; color: string }
+> = {
   twitch:    { icon: SiTwitch,    color: '#9146FF' },
   youtube:   { icon: SiYoutube,   color: '#FF0000' },
   tiktok:    { icon: SiTiktok,    color: '#ff0050' },
@@ -46,8 +49,14 @@ const ICONS: Record<string, { icon: React.ComponentType<{ size?: number; style?:
   website:   { icon: Globe,       color: '#71717a' },
 }
 
-export function SocialIconsRow({ socialLinks, primaryColor }: { socialLinks: SocialLinkData[]; primaryColor?: string }) {
-  const visible = socialLinks.filter(s => s.url && s.url.length > 3 && s.isActive !== false)
+export function SocialIconsRow({
+  socialLinks,
+  primaryColor,
+}: {
+  socialLinks: SocialLinkData[]
+  primaryColor?: string
+}) {
+  const visible = socialLinks.filter((s) => s.url && s.url.length > 3 && s.isActive !== false)
   if (visible.length === 0) return null
 
   return (
@@ -56,7 +65,8 @@ export function SocialIconsRow({ socialLinks, primaryColor }: { socialLinks: Soc
         const entry = ICONS[s.platform.toLowerCase()]
         const Icon = entry?.icon ?? ExternalLink
         const color = entry?.color ?? primaryColor ?? '#71717a'
-        const href = s.platform.toLowerCase() === 'email' ? `mailto:${s.url}` : s.url
+        const href =
+          s.platform.toLowerCase() === 'email' ? `mailto:${s.url}` : s.url
         return (
           <a
             key={i}
@@ -64,11 +74,11 @@ export function SocialIconsRow({ socialLinks, primaryColor }: { socialLinks: Soc
             target="_blank"
             rel="noopener noreferrer"
             title={s.platform}
-            className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 hover:scale-105"
+            className="w-9 h-9 rounded-2xl flex items-center justify-center transition-all duration-200 hover:scale-110 hover:brightness-125"
             style={{
               color,
-              background: `${color}14`,
-              border: `1px solid ${color}28`,
+              background: `${color}12`,
+              border: `1px solid ${color}22`,
             }}
           >
             <Icon size={16} />
@@ -85,49 +95,64 @@ export function ProfileHeader({ profile }: { profile: ProfileData }) {
   const initial = profile.displayName?.[0]?.toUpperCase() ?? '?'
 
   return (
-    <header className="pt-10 pb-5">
+    <header className="pt-10 pb-4">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="relative rounded-2xl overflow-hidden"
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        className="rounded-3xl overflow-hidden"
         style={{
-          background: `radial-gradient(ellipse 80% 60% at 50% 0%, ${color}12 0%, transparent 70%), rgba(20,20,20,0.5)`,
-          border: `1px solid ${color}22`,
-          borderTop: `2px solid ${color}`,
+          background: `linear-gradient(160deg, ${color}0d 0%, transparent 55%)`,
+          border: `1px solid ${color}1a`,
+          borderTop: `2.5px solid ${color}`,
         }}
       >
-        <div className="flex flex-col items-center text-center px-6 pt-9 pb-7 gap-0">
+        <div className="flex flex-col items-center text-center px-6 pt-9 pb-8 gap-0">
 
           {/* Avatar */}
           <div className="relative mb-5">
+            {/* Conic-gradient ring */}
             <div
-              className="w-[88px] h-[88px] rounded-full p-[2px] shrink-0"
+              className="w-24 h-24 rounded-full p-[2.5px]"
               style={{
-                background: `conic-gradient(from 135deg, ${color}, ${color}55, ${color})`,
+                background: `conic-gradient(from 90deg, ${color}, ${color}44, ${color}aa, ${color})`,
               }}
             >
-              {profile.avatarUrl ? (
-                <img
-                  src={profile.avatarUrl}
-                  alt={profile.displayName}
-                  className="w-full h-full rounded-full object-cover"
-                  style={{ background: '#141414' }}
-                />
-              ) : (
-                <div
-                  className="w-full h-full rounded-full flex items-center justify-center text-2xl font-bold"
-                  style={{ background: '#141414', color }}
-                >
-                  {initial}
-                </div>
-              )}
+              <div
+                className="w-full h-full rounded-full p-[2px]"
+                style={{ background: '#080808' }}
+              >
+                {profile.avatarUrl ? (
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile.displayName}
+                    className="w-full h-full rounded-full object-cover"
+                  />
+                ) : (
+                  <div
+                    className="w-full h-full rounded-full flex items-center justify-center text-2xl font-bold"
+                    style={{ background: `${color}14`, color }}
+                  >
+                    {initial}
+                  </div>
+                )}
+              </div>
             </div>
 
+            {/* Live badge */}
             {profile.isLive && (
               <div className="absolute -bottom-2 left-1/2 -translate-x-1/2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold tracking-widest uppercase whitespace-nowrap">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse shrink-0" />
+                <span
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full whitespace-nowrap font-bold uppercase tracking-widest"
+                  style={{
+                    background: 'rgba(239,68,68,0.15)',
+                    border: '1px solid rgba(239,68,68,0.3)',
+                    color: '#ef4444',
+                    fontSize: '9px',
+                    letterSpacing: '0.1em',
+                  }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse-glow shrink-0" />
                   Live
                 </span>
               </div>
@@ -135,14 +160,14 @@ export function ProfileHeader({ profile }: { profile: ProfileData }) {
           </div>
 
           {/* Name */}
-          <h1 className="text-2xl font-black tracking-tight text-text-primary leading-none">
+          <h1 className="font-graffiti text-[1.65rem] font-extrabold tracking-tight text-text-primary leading-none">
             {profile.displayName}
           </h1>
 
-          {/* Accent line */}
+          {/* Accent divider */}
           <div
-            className="w-6 h-0.5 rounded-full mt-2.5 mb-3"
-            style={{ background: color }}
+            className="w-5 h-[2px] rounded-full mt-3 mb-3.5"
+            style={{ background: color, opacity: 0.6 }}
           />
 
           {/* Bio */}

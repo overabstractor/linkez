@@ -98,7 +98,13 @@ export default function PublicProfile() {
   if (loading) {
     return (
       <div className="min-h-screen bg-base flex items-center justify-center">
-        <div className="w-10 h-10 border-2 border-neon-purple border-t-transparent rounded-full animate-spin" />
+        <div
+          className="w-9 h-9 rounded-full animate-spin"
+          style={{
+            border: '2px solid rgba(255,255,255,0.06)',
+            borderTopColor: '#E8FF47',
+          }}
+        />
       </div>
     )
   }
@@ -107,9 +113,20 @@ export default function PublicProfile() {
     return (
       <div className="min-h-screen bg-base flex items-center justify-center px-4 text-center">
         <div>
-          <h1 className="font-graffiti text-6xl text-neon-magenta text-glow-magenta mb-4">404</h1>
-          <p className="text-text-secondary mb-6">This profile doesn't exist</p>
-          <a href="/" className="text-neon-cyan hover:underline">Create your own Linkez</a>
+          <div className="text-5xl mb-5">🔍</div>
+          <h1 className="font-graffiti text-2xl font-bold text-text-primary mb-2">
+            Profile not found
+          </h1>
+          <p className="text-text-secondary text-sm mb-7">
+            This profile doesn't exist or has been removed.
+          </p>
+          <a
+            href="/"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold transition-all hover:opacity-90"
+            style={{ background: '#E8FF47', color: '#080808' }}
+          >
+            Create your own Linkez
+          </a>
         </div>
       </div>
     )

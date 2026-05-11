@@ -37,10 +37,12 @@ service cloud.firestore {
         allow write: if request.auth != null && request.auth.uid == userId;
       }
 
-      // Analytics - public write (for visitor tracking), owner read
+      // Analytics - public create/update (visitor tracking), owner read/delete
       match /analytics/{date} {
         allow read: if request.auth != null && request.auth.uid == userId;
-        allow write: if true;
+        allow create: if true;
+        allow update: if true;
+        allow delete: if request.auth != null && request.auth.uid == userId;
       }
     }
   }

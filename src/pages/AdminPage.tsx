@@ -11,12 +11,13 @@ import { NeonText } from '@/components/common/NeonText'
 import { Button } from '@/components/common/Button'
 import { Card } from '@/components/common/Card'
 import { Avatar } from '@/components/common/Avatar'
+import { ThemeToggle } from '@/components/common/ThemeToggle'
 import { SortableLinkList } from '@/components/dashboard/SortableLinkList'
 import { LinkForm } from '@/components/dashboard/LinkForm'
 import { SocialIconsModal, SOCIAL_PLATFORMS as SOCIAL_PLATFORMS_PREVIEW, type SocialLink } from '@/components/dashboard/SocialIconsModal'
 import {
   Link2, User, LogOut, Plus, Save, Check, Trash2, Eye, MousePointerClick,
-  BarChart3, Lock, Mail, AlertTriangle, Camera, Loader2,
+  BarChart3, Mail, AlertTriangle, Camera, Loader2, Settings,
 } from 'lucide-react'
 
 // ─── Types ───────────────────────────────────────────────────
@@ -27,6 +28,19 @@ interface Link {
 }
 
 type Tab = 'links' | 'profile' | 'analytics' | 'settings'
+
+// ─── Spinner ─────────────────────────────────────────────────
+
+function Spinner({ size = 8 }: { size?: number }) {
+  return (
+    <div className="flex justify-center py-12">
+      <div
+        className={`w-${size} h-${size} rounded-full animate-spin`}
+        style={{ border: '2px solid var(--color-border)', borderTopColor: '#E8FF47' }}
+      />
+    </div>
+  )
+}
 
 // ─── Login Form ──────────────────────────────────────────────
 
@@ -55,19 +69,67 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-base flex items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-6">
-          <Lock size={32} className="text-neon-purple mx-auto mb-3" />
-          <NeonText as="h1" color="purple" graffiti className="text-3xl">
-            {isRegister ? 'Join Linkez' : 'Admin'}
+    <div className="min-h-screen bg-base flex">
+      {/* ── Left brand panel ─────────── */}
+      <div className="hidden lg:flex w-1/2 flex-col items-center justify-center relative overflow-hidden border-r border-border"
+        style={{ background: 'var(--color-surface)' }}>
+        <div className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: 'linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px)',
+            backgroundSize: '40px 40px',
+          }} />
+        <div className="absolute inset-0 pointer-events-none"
+          style={{ background: 'radial-gradient(ellipse at 40% 50%, rgba(168,85,247,0.08) 0%, transparent 65%)' }} />
+        <div className="relative z-10 text-center px-12">
+          <NeonText as="h1" color="purple" graffiti className="text-6xl mb-5 block">
+            Linkez
           </NeonText>
+          <p className="text-text-secondary text-lg max-w-xs mx-auto leading-relaxed">
+            Your links, streams, and analytics — one page that's truly you.
+          </p>
+          <div className="mt-10 flex flex-col gap-3 text-left max-w-xs mx-auto">
+            {[
+              'One link for everything you create',
+              'Real-time analytics & click tracking',
+              'Live streaming status built-in',
+            ].map(f => (
+              <div key={f} className="flex items-center gap-3 text-sm text-text-secondary">
+                <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: '#E8FF47' }} />
+                {f}
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="glass rounded-2xl p-8">
-          {error && <p className="text-error text-sm mb-4 text-center">{error}</p>}
+      </div>
 
+      {/* ── Right form panel ─────────── */}
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 relative">
+        <div className="absolute top-4 right-4">
+          <ThemeToggle />
+        </div>
+
+        <div className="w-full max-w-sm">
+          <div className="lg:hidden text-center mb-8">
+            <NeonText as="h1" color="purple" graffiti className="text-4xl">Linkez</NeonText>
+          </div>
+
+          <h2 className="font-graffiti text-2xl font-bold text-text-primary mb-1">
+            {isRegister ? 'Create account' : 'Welcome back'}
+          </h2>
+          <p className="text-text-secondary text-sm mb-6">
+            {isRegister ? 'Join creators on Linkez' : 'Sign in to your dashboard'}
+          </p>
+
+          {error && (
+            <div className="mb-4 p-3 rounded-xl bg-error/10 border border-error/20 text-error text-sm flex items-center gap-2">
+              <AlertTriangle size={14} /> {error}
+            </div>
+          )}
+
+          {/* Google */}
           <button onClick={handleGoogle} disabled={loading}
-            className="w-full py-3 bg-surface hover:bg-surface-hover border border-border rounded-lg transition-colors flex items-center justify-center gap-3 text-text-primary disabled:opacity-50 mb-5">
+            className="w-full py-3 rounded-xl border transition-all flex items-center justify-center gap-3 text-sm font-medium disabled:opacity-50 mb-4"
+            style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}>
             <svg width="18" height="18" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
               <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -77,31 +139,46 @@ function LoginForm() {
             Continue with Google
           </button>
 
-          <div className="flex items-center gap-3 mb-5">
-            <div className="flex-1 h-px bg-border" /><span className="text-text-muted text-xs">or</span><div className="flex-1 h-px bg-border" />
+          <div className="flex items-center gap-3 mb-4">
+            <div className="flex-1 h-px" style={{ background: 'var(--color-border)' }} />
+            <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>or continue with email</span>
+            <div className="flex-1 h-px" style={{ background: 'var(--color-border)' }} />
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="block text-sm text-text-secondary mb-1">Email</label>
+              <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>Email</label>
               <input type="email" value={email} onChange={e => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-surface rounded-lg border border-border focus:border-neon-purple focus:outline-none text-text-primary"
+                className="w-full px-4 py-3 rounded-xl border focus:outline-none text-sm transition-colors"
+                style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
+                onFocus={e => (e.target.style.borderColor = '#E8FF47')}
+                onBlur={e => (e.target.style.borderColor = 'var(--color-border)')}
                 placeholder="you@email.com" required />
             </div>
             <div>
-              <label className="block text-sm text-text-secondary mb-1">Password</label>
+              <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>Password</label>
               <input type="password" value={password} onChange={e => setPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-surface rounded-lg border border-border focus:border-neon-purple focus:outline-none text-text-primary"
+                className="w-full px-4 py-3 rounded-xl border focus:outline-none text-sm transition-colors"
+                style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
+                onFocus={e => (e.target.style.borderColor = '#E8FF47')}
+                onBlur={e => (e.target.style.borderColor = 'var(--color-border)')}
                 placeholder={isRegister ? 'Min 6 characters' : 'Password'} required />
             </div>
-            <Button variant="primary" type="submit" loading={loading} className="w-full" icon={<Mail size={16} />}>
+
+            <button type="submit" disabled={loading}
+              className="w-full py-3 rounded-xl font-semibold text-sm transition-all disabled:opacity-60 flex items-center justify-center gap-2 mt-1"
+              style={{ background: '#E8FF47', color: '#070707' }}>
+              {loading
+                ? <div className="w-4 h-4 border-2 rounded-full animate-spin" style={{ borderColor: '#07070740', borderTopColor: '#070707' }} />
+                : <Mail size={15} />}
               {isRegister ? 'Create Account' : 'Sign In'}
-            </Button>
+            </button>
           </form>
 
-          <p className="text-center text-sm text-text-muted mt-4">
+          <p className="text-center text-sm mt-4" style={{ color: 'var(--color-text-muted)' }}>
             {isRegister ? 'Already have an account?' : "Don't have an account?"}{' '}
-            <button onClick={() => { setIsRegister(!isRegister); setError('') }} className="text-neon-cyan hover:underline">
+            <button onClick={() => { setIsRegister(!isRegister); setError('') }}
+              className="font-medium hover:underline" style={{ color: '#E8FF47' }}>
               {isRegister ? 'Sign in' : 'Sign up'}
             </button>
           </p>
@@ -111,7 +188,7 @@ function LoginForm() {
   )
 }
 
-// ─── Admin Panel ─────────────────────────────────────────────
+// ─── Admin Page ───────────────────────────────────────────────
 
 export default function AdminPage() {
   const { user, loading: authLoading, needsOnboarding } = useAuth()
@@ -121,11 +198,24 @@ export default function AdminPage() {
     if (!authLoading && user && needsOnboarding) navigate('/onboarding')
   }, [authLoading, user, needsOnboarding, navigate])
 
-  if (authLoading) return <div className="min-h-screen bg-base flex items-center justify-center"><div className="w-10 h-10 border-2 border-neon-purple border-t-transparent rounded-full animate-spin" /></div>
+  if (authLoading) return (
+    <div className="min-h-screen bg-base flex items-center justify-center">
+      <div className="w-10 h-10 rounded-full animate-spin" style={{ border: '2px solid var(--color-border)', borderTopColor: '#E8FF47' }} />
+    </div>
+  )
   if (!user) return <LoginForm />
   if (needsOnboarding) return null
 
   return <AdminPanel />
+}
+
+// ─── Admin Panel ──────────────────────────────────────────────
+
+const sectionLabels: Record<Tab, { title: string; desc: string }> = {
+  links: { title: 'My Links', desc: 'Manage and reorder your links' },
+  profile: { title: 'Profile', desc: 'Customize how you appear to visitors' },
+  analytics: { title: 'Analytics', desc: 'Track your views and clicks' },
+  settings: { title: 'Settings', desc: 'Account and danger zone' },
 }
 
 function AdminPanel() {
@@ -136,52 +226,129 @@ function AdminPanel() {
 
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(''), 2500) }
 
-  const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    { id: 'links', label: 'Links', icon: <Link2 size={16} /> },
-    { id: 'profile', label: 'Profile', icon: <User size={16} /> },
-    { id: 'analytics', label: 'Stats', icon: <BarChart3 size={16} /> },
-    { id: 'settings', label: 'Settings', icon: <AlertTriangle size={16} /> },
+  const tabs: { id: Tab; label: string; Icon: React.ElementType }[] = [
+    { id: 'links',     label: 'Links',     Icon: Link2 },
+    { id: 'profile',   label: 'Profile',   Icon: User },
+    { id: 'analytics', label: 'Analytics', Icon: BarChart3 },
+    { id: 'settings',  label: 'Settings',  Icon: Settings },
   ]
 
+  const activeItemStyle = { background: 'var(--nav-active-bg)', color: 'var(--nav-active-color)' }
+
   return (
-    <div className="min-h-screen bg-base">
-      <div className="max-w-2xl mx-auto px-4 py-6">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <NeonText as="h1" color="purple" graffiti className="text-2xl">Admin</NeonText>
+    <div className="min-h-screen bg-base flex">
+
+      {/* ── Desktop Sidebar ──────────────────────────── */}
+      <aside className="hidden md:flex w-60 shrink-0 flex-col fixed inset-y-0 left-0 z-20 border-r border-border"
+        style={{ background: 'var(--color-surface)' }}>
+
+        {/* Logo */}
+        <div className="flex items-center gap-2.5 px-5 h-16 border-b border-border shrink-0">
+          <NeonText as="span" color="purple" graffiti className="text-xl tracking-tight">Linkez</NeonText>
+          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md"
+            style={{ background: 'var(--nav-active-badge-bg)', color: 'var(--nav-active-color)' }}>
+            admin
+          </span>
+        </div>
+
+        {/* User info */}
+        <div className="px-4 py-4 border-b border-border shrink-0">
           <div className="flex items-center gap-3">
-            {profile?.username && (
-              <a href={`/${profile.username}`} target="_blank" rel="noopener noreferrer"
-                className="text-sm text-text-muted hover:text-neon-cyan flex items-center gap-1">
-                <Eye size={14} /> /{profile.username}
-              </a>
-            )}
-            <button onClick={signOut} className="text-text-muted hover:text-error"><LogOut size={18} /></button>
+            <Avatar src={profile?.avatarUrl} alt={profile?.displayName || 'You'} size="sm" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-text-primary truncate">
+                {profile?.displayName || 'User'}
+              </p>
+              {profile?.username && (
+                <p className="text-xs text-text-muted truncate">@{profile.username}</p>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-1 mb-6 bg-surface rounded-xl p-1 overflow-x-auto">
-          {tabs.map(t => (
-            <button key={t.id} onClick={() => setTab(t.id)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${
-                tab === t.id ? 'bg-neon-purple/15 text-neon-purple' : 'text-text-muted hover:text-text-primary'
-              }`}>
-              {t.icon} <span className="hidden sm:inline">{t.label}</span>
+        {/* Nav */}
+        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+          {tabs.map(({ id, label, Icon }) => (
+            <button key={id} onClick={() => setTab(id)}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all"
+              style={tab === id ? activeItemStyle : { color: 'var(--color-text-muted)' }}
+              onMouseEnter={e => { if (tab !== id) (e.currentTarget.style.background = 'var(--color-surface-hover)') }}
+              onMouseLeave={e => { if (tab !== id) (e.currentTarget.style.background = 'transparent') }}>
+              <Icon size={16} />
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        {/* Bottom */}
+        <div className="px-3 pb-4 pt-3 border-t border-border shrink-0 space-y-0.5">
+          <div className="flex items-center justify-between px-3 py-2">
+            <span className="text-xs text-text-muted">Theme</span>
+            <ThemeToggle />
+          </div>
+          {profile?.username && (
+            <a href={`/${profile.username}`} target="_blank" rel="noopener noreferrer"
+              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-text-muted hover:text-text-primary hover:bg-surface-hover transition-all w-full">
+              <Eye size={15} /> View profile
+            </a>
+          )}
+          <button onClick={signOut}
+            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-text-muted hover:text-error hover:bg-error/5 transition-all w-full">
+            <LogOut size={15} /> Sign out
+          </button>
+        </div>
+      </aside>
+
+      {/* ── Main area (offset for sidebar) ───────────── */}
+      <div className="flex-1 md:ml-60 flex flex-col min-w-0">
+
+        {/* Mobile header */}
+        <header className="md:hidden flex items-center justify-between px-4 h-14 border-b border-border sticky top-0 z-10"
+          style={{ background: 'var(--color-surface)' }}>
+          <NeonText as="span" color="purple" graffiti className="text-xl">Linkez</NeonText>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <button onClick={signOut}
+              className="p-1.5 rounded-lg text-text-muted hover:text-error hover:bg-surface-hover transition-colors">
+              <LogOut size={16} />
+            </button>
+          </div>
+        </header>
+
+        {/* Mobile tab bar */}
+        <div className="md:hidden flex gap-1 px-3 py-2 border-b border-border overflow-x-auto"
+          style={{ background: 'var(--color-base)' }}>
+          {tabs.map(({ id, label, Icon }) => (
+            <button key={id} onClick={() => setTab(id)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all"
+              style={tab === id ? activeItemStyle : { color: 'var(--color-text-muted)' }}>
+              <Icon size={13} /> {label}
             </button>
           ))}
         </div>
 
+        {/* Section header */}
+        <div className="px-6 pt-7 pb-1">
+          <h1 className="font-graffiti text-xl font-bold text-text-primary">
+            {sectionLabels[tab].title}
+          </h1>
+          <p className="text-text-muted text-sm mt-0.5">{sectionLabels[tab].desc}</p>
+        </div>
+
+        {/* Toast */}
         {toast && (
-          <div className="mb-4 p-3 rounded-lg bg-success/10 border border-success/20 text-success text-sm flex items-center gap-2 animate-drip">
-            <Check size={16} /> {toast}
+          <div className="mx-6 mt-4 p-3 rounded-xl bg-success/10 border border-success/20 text-success text-sm flex items-center gap-2 animate-drip">
+            <Check size={15} /> {toast}
           </div>
         )}
 
-        {tab === 'links' && <LinksTab uid={uid} onSave={() => showToast('Saved!')} />}
-        {tab === 'profile' && <ProfileTab uid={uid} onSave={() => showToast('Profile updated!')} />}
-        {tab === 'analytics' && <AnalyticsTab uid={uid} />}
-        {tab === 'settings' && <SettingsTab uid={uid} />}
+        {/* Content */}
+        <main className="flex-1 max-w-2xl px-6 py-5">
+          {tab === 'links'     && <LinksTab uid={uid} onSave={() => showToast('Saved!')} />}
+          {tab === 'profile'   && <ProfileTab uid={uid} onSave={() => showToast('Profile updated!')} />}
+          {tab === 'analytics' && <AnalyticsTab uid={uid} />}
+          {tab === 'settings'  && <SettingsTab uid={uid} />}
+        </main>
       </div>
     </div>
   )
@@ -207,7 +374,6 @@ function LinksTab({ uid, onSave }: { uid: string; onSave: () => void }) {
     getDoc(doc(db, 'users', uid, 'status', 'main')).then(s => {
       if (!s.exists()) return
       const d = s.data()
-      // soporte para formato viejo { isLive, livePlatform } y nuevo { livePlatforms }
       if (Array.isArray(d.livePlatforms)) {
         setLivePlatforms(d.livePlatforms)
       } else if (d.isLive && d.livePlatform) {
@@ -225,16 +391,13 @@ function LinksTab({ uid, onSave }: { uid: string; onSave: () => void }) {
     onSave()
   }
 
-  // Auto-sync streaming platforms when a link is for Twitch/YouTube/Kick
   const syncStreaming = async (url: string) => {
     const streamingUpdate: Record<string, string> = {}
     let match: RegExpMatchArray | null
 
-    // Twitch: twitch.tv/username
     match = url.match(/twitch\.tv\/([a-zA-Z0-9_]+)/i)
     if (match) streamingUpdate.twitch = match[1]
 
-    // YouTube: youtube.com/@handle or youtube.com/channel/ID
     match = url.match(/youtube\.com\/@([a-zA-Z0-9_-]+)/i)
     if (match) streamingUpdate.youtube = match[1]
     if (!match) {
@@ -242,11 +405,9 @@ function LinksTab({ uid, onSave }: { uid: string; onSave: () => void }) {
       if (match) streamingUpdate.youtube = match[1]
     }
 
-    // Kick: kick.com/username
     match = url.match(/kick\.com\/([a-zA-Z0-9_]+)/i)
     if (match) streamingUpdate.kick = match[1]
 
-    // TikTok: tiktok.com/@username
     match = url.match(/tiktok\.com\/@([a-zA-Z0-9_.]+)/i)
     if (match) streamingUpdate.tiktok = match[1]
 
@@ -286,14 +447,16 @@ function LinksTab({ uid, onSave }: { uid: string; onSave: () => void }) {
     await batch.commit()
   }
 
-  if (loading) return <div className="flex justify-center py-12"><div className="w-8 h-8 border-2 border-neon-purple border-t-transparent rounded-full animate-spin" /></div>
+  if (loading) return <Spinner />
 
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <p className="text-text-muted text-sm">{links.length} links</p>
+        <p className="text-text-muted text-sm">{links.length} link{links.length !== 1 ? 's' : ''}</p>
         <Button variant="primary" size="sm" icon={<Plus size={16} />}
-          onClick={() => { setEditing(null); setShowForm(true) }}>Add Link</Button>
+          onClick={() => { setEditing(null); setShowForm(true) }}>
+          Add Link
+        </Button>
       </div>
 
       {links.length === 0 ? (
@@ -359,7 +522,6 @@ function ProfileTab({ uid, onSave }: { uid: string; onSave: () => void }) {
         setDisplayName(d.displayName || ''); setBio(d.bio || '')
         setAvatarUrl(d.avatarUrl || ''); setPrimaryColor(d.primaryColor || '#a855f7')
         setUsername(d.username || ''); setSocialPosition(d.socialPosition || 'top')
-        // Normalizar social links: agregar isActive si falta (backward compat)
         const raw = (d.socialLinks || []) as { platform: string; url: string; isActive?: boolean }[]
         setSocialLinks(raw.map((s, i) => ({ ...s, id: `${s.platform}-${i}`, isActive: s.isActive !== false })))
       }
@@ -378,15 +540,21 @@ function ProfileTab({ uid, onSave }: { uid: string; onSave: () => void }) {
     setSaving(false); onSave()
   }
 
-  if (!loaded) return <div className="flex justify-center py-12"><div className="w-8 h-8 border-2 border-neon-purple border-t-transparent rounded-full animate-spin" /></div>
+  if (!loaded) return <Spinner />
+
+  const inputClass = "w-full px-4 py-2.5 rounded-xl border focus:outline-none text-text-primary text-sm transition-colors"
+  const inputStyle = { background: 'var(--color-surface)', borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }
+  const inputFocus = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => (e.target.style.borderColor = '#E8FF47')
+  const inputBlur  = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => (e.target.style.borderColor = 'var(--color-border)')
 
   return (
-    <div className="space-y-6">
-      {/* Username (read-only) */}
+    <div className="space-y-5">
+      {/* URL */}
       <Card variant="glass">
-        <label className="block text-sm text-text-secondary mb-1">Your Linkez URL</label>
+        <label className="block text-xs font-medium text-text-secondary mb-2">Your Linkez URL</label>
         <div className="flex items-center gap-2">
-          <span className="px-4 py-2.5 bg-surface rounded-lg border border-border text-neon-cyan text-sm font-mono flex-1">
+          <span className="px-4 py-2.5 rounded-xl border text-sm font-mono flex-1 truncate"
+            style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)', color: 'var(--color-neon-cyan)' }}>
             linkez.app/{username}
           </span>
           <a href={`/${username}`} target="_blank" rel="noopener noreferrer">
@@ -397,15 +565,10 @@ function ProfileTab({ uid, onSave }: { uid: string; onSave: () => void }) {
 
       {/* Avatar */}
       <Card variant="glass">
-        <label className="block text-sm text-text-secondary mb-3">Profile Photo</label>
+        <label className="block text-xs font-medium text-text-secondary mb-3">Profile Photo</label>
         <div className="flex items-center gap-4">
-          {/* Clickable avatar with camera overlay */}
-          <button
-            type="button"
-            onClick={() => avatarInputRef.current?.click()}
-            className="relative group shrink-0"
-            disabled={uploadingAvatar}
-          >
+          <button type="button" onClick={() => avatarInputRef.current?.click()}
+            className="relative group shrink-0" disabled={uploadingAvatar}>
             <Avatar src={avatarUrl} alt={displayName || 'You'} size="lg" ring="purple" />
             <div className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
               {uploadingAvatar
@@ -416,18 +579,16 @@ function ProfileTab({ uid, onSave }: { uid: string; onSave: () => void }) {
           <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
 
           <div className="flex-1 space-y-2">
-            <button
-              type="button"
-              onClick={() => avatarInputRef.current?.click()}
-              disabled={uploadingAvatar}
-              className="w-full px-4 py-2.5 bg-surface hover:bg-surface-hover border border-border rounded-lg text-sm text-text-secondary flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
-            >
+            <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={uploadingAvatar}
+              className="w-full px-4 py-2.5 rounded-xl border text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+              style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)' }}>
               {uploadingAvatar ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
-              {uploadingAvatar ? 'Subiendo...' : 'Subir foto'}
+              {uploadingAvatar ? 'Uploading...' : 'Upload photo'}
             </button>
             <input type="url" value={avatarUrl} onChange={e => setAvatarUrl(e.target.value)}
-              className="w-full px-4 py-2.5 bg-surface rounded-lg border border-border focus:border-neon-purple focus:outline-none text-text-primary text-sm"
-              placeholder="O pega una URL de imagen" />
+              className={inputClass} style={inputStyle}
+              onFocus={inputFocus} onBlur={inputBlur}
+              placeholder="Or paste an image URL" />
           </div>
         </div>
       </Card>
@@ -436,15 +597,19 @@ function ProfileTab({ uid, onSave }: { uid: string; onSave: () => void }) {
       <Card variant="glass">
         <div className="space-y-4">
           <div>
-            <label className="block text-sm text-text-secondary mb-1">Display Name</label>
+            <label className="block text-xs font-medium text-text-secondary mb-1.5">Display Name</label>
             <input type="text" value={displayName} onChange={e => setDisplayName(e.target.value)}
-              className="w-full px-4 py-2.5 bg-surface rounded-lg border border-border focus:border-neon-purple focus:outline-none text-text-primary"
+              className={inputClass} style={inputStyle} onFocus={inputFocus} onBlur={inputBlur}
               placeholder="Your Name" maxLength={50} />
           </div>
           <div>
-            <label className="block text-sm text-text-secondary mb-1">Bio ({bio.length}/200)</label>
+            <label className="block text-xs font-medium text-text-secondary mb-1.5">
+              Bio <span className="text-text-muted font-normal">({bio.length}/200)</span>
+            </label>
             <textarea value={bio} onChange={e => setBio(e.target.value.slice(0, 200))}
-              className="w-full h-20 px-4 py-2.5 bg-surface rounded-lg border border-border focus:border-neon-purple focus:outline-none text-text-primary resize-none"
+              className="w-full h-24 px-4 py-3 rounded-xl border focus:outline-none text-sm resize-none transition-colors"
+              style={inputStyle}
+              onFocus={inputFocus} onBlur={inputBlur}
               placeholder="Something about you..." maxLength={200} />
           </div>
         </div>
@@ -452,12 +617,12 @@ function ProfileTab({ uid, onSave }: { uid: string; onSave: () => void }) {
 
       {/* Accent color */}
       <Card variant="glass">
-        <label className="block text-sm text-text-secondary mb-2">Accent Color</label>
-        <div className="flex gap-3">
+        <label className="block text-xs font-medium text-text-secondary mb-3">Accent Color</label>
+        <div className="flex gap-3 flex-wrap">
           {COLORS.map(c => (
             <button key={c} onClick={() => setPrimaryColor(c)}
-              className={`w-9 h-9 rounded-full border-2 transition-all ${primaryColor === c ? 'border-white scale-110' : 'border-transparent'}`}
-              style={{ backgroundColor: c }} />
+              className={`w-9 h-9 rounded-full border-2 transition-all ${primaryColor === c ? 'scale-110' : 'border-transparent'}`}
+              style={{ backgroundColor: c, ...(primaryColor === c ? { borderColor: 'var(--color-text-primary)' } : {}) }} />
           ))}
         </div>
       </Card>
@@ -466,20 +631,17 @@ function ProfileTab({ uid, onSave }: { uid: string; onSave: () => void }) {
       <Card variant="glass">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium">Social icons</p>
+            <p className="text-sm font-medium text-text-primary">Social icons</p>
             <p className="text-xs text-text-muted mt-0.5">
-              {socialLinks.filter(s => s.isActive).length} activos · posición {socialPosition === 'top' ? 'arriba' : 'abajo'}
+              {socialLinks.filter(s => s.isActive).length} active · position {socialPosition === 'top' ? 'top' : 'bottom'}
             </p>
           </div>
-          <Button variant="secondary" size="sm" onClick={() => setShowSocialModal(true)}>
-            Configurar
-          </Button>
+          <Button variant="secondary" size="sm" onClick={() => setShowSocialModal(true)}>Configure</Button>
         </div>
         {socialLinks.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-border">
             {socialLinks.filter(s => s.isActive && s.url).slice(0, 6).map(s => (
-              <div key={s.id} className="w-8 h-8 rounded-full bg-surface-elevated flex items-center justify-center"
-                title={s.platform}>
+              <div key={s.id} className="w-8 h-8 rounded-full bg-surface-elevated flex items-center justify-center" title={s.platform}>
                 {(() => { const p = SOCIAL_PLATFORMS_PREVIEW[s.platform]; if (!p) return null; const Icon = p.icon; return <Icon size={16} style={{ color: p.color }} /> })()}
               </div>
             ))}
@@ -493,13 +655,9 @@ function ProfileTab({ uid, onSave }: { uid: string; onSave: () => void }) {
       </Card>
 
       {showSocialModal && (
-        <SocialIconsModal
-          uid={uid}
-          initialLinks={socialLinks}
-          initialPosition={socialPosition}
+        <SocialIconsModal uid={uid} initialLinks={socialLinks} initialPosition={socialPosition}
           onClose={() => setShowSocialModal(false)}
-          onSaved={(links, pos) => { setSocialLinks(links); setSocialPosition(pos) }}
-        />
+          onSaved={(links, pos) => { setSocialLinks(links); setSocialPosition(pos) }} />
       )}
 
       <Button variant="primary" onClick={handleSave} loading={saving} className="w-full" icon={<Save size={16} />}>
@@ -522,36 +680,57 @@ function AnalyticsTab({ uid }: { uid: string }) {
     }).catch(() => setLoading(false))
   }, [uid])
 
-  if (loading) return <div className="flex justify-center py-12"><div className="w-8 h-8 border-2 border-neon-cyan border-t-transparent rounded-full animate-spin" /></div>
+  if (loading) return <Spinner />
 
-  const totalViews = data.reduce((s, d) => s + (d.views || 0), 0)
+  const totalViews  = data.reduce((s, d) => s + (d.views || 0), 0)
   const totalClicks = data.reduce((s, d) => s + Object.values(d.clicks || {}).reduce((a, b) => a + b, 0), 0)
+  const ctr = totalViews > 0 ? ((totalClicks / totalViews) * 100).toFixed(1) : '0.0'
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
+    <div className="space-y-5">
+      <div className="grid grid-cols-3 gap-3">
         <Card variant="glass">
-          <div className="flex items-center gap-3"><Eye size={20} className="text-neon-cyan" /><div><p className="text-2xl font-bold">{totalViews}</p><p className="text-xs text-text-muted">Views</p></div></div>
+          <div className="flex flex-col gap-1">
+            <Eye size={18} className="text-neon-cyan mb-1" />
+            <p className="text-2xl font-bold text-text-primary">{totalViews.toLocaleString()}</p>
+            <p className="text-xs text-text-muted">Profile views</p>
+          </div>
         </Card>
         <Card variant="glass">
-          <div className="flex items-center gap-3"><MousePointerClick size={20} className="text-neon-lime" /><div><p className="text-2xl font-bold">{totalClicks}</p><p className="text-xs text-text-muted">Clicks</p></div></div>
+          <div className="flex flex-col gap-1">
+            <MousePointerClick size={18} className="text-neon-lime mb-1" />
+            <p className="text-2xl font-bold text-text-primary">{totalClicks.toLocaleString()}</p>
+            <p className="text-xs text-text-muted">Link clicks</p>
+          </div>
+        </Card>
+        <Card variant="glass">
+          <div className="flex flex-col gap-1">
+            <BarChart3 size={18} className="text-neon-purple mb-1" />
+            <p className="text-2xl font-bold text-text-primary">{ctr}%</p>
+            <p className="text-xs text-text-muted">CTR</p>
+          </div>
         </Card>
       </div>
+
       <Card variant="glass">
-        <h3 className="font-semibold mb-3 text-sm">Recent Days</h3>
+        <h3 className="font-semibold text-sm text-text-primary mb-4">Last 30 days</h3>
         {data.length === 0 ? (
-          <p className="text-text-muted text-sm text-center py-4">No data yet</p>
+          <p className="text-text-muted text-sm text-center py-6">No data yet — share your profile link to start tracking.</p>
         ) : (
-          <div className="space-y-2">
-            {data.map(d => (
-              <div key={d.date} className="flex items-center justify-between text-sm py-1.5 border-b border-border last:border-0">
-                <span className="text-text-secondary font-mono">{d.date}</span>
-                <div className="flex gap-4">
-                  <span className="text-text-muted">{d.views || 0} views</span>
-                  <span className="text-text-muted">{Object.values(d.clicks || {}).reduce((a, b) => a + b, 0)} clicks</span>
+          <div className="space-y-0">
+            {data.map((d, i) => {
+              const dayClicks = Object.values(d.clicks || {}).reduce((a, b) => a + b, 0)
+              return (
+                <div key={d.date}
+                  className={`flex items-center justify-between text-sm py-2.5 ${i < data.length - 1 ? 'border-b border-border' : ''}`}>
+                  <span className="text-text-secondary font-mono text-xs">{d.date}</span>
+                  <div className="flex gap-5">
+                    <span className="text-text-muted text-xs">{d.views || 0} views</span>
+                    <span className="text-text-muted text-xs">{dayClicks} clicks</span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </Card>
@@ -559,10 +738,10 @@ function AnalyticsTab({ uid }: { uid: string }) {
   )
 }
 
-// ─── Settings Tab (Delete Account) ───────────────────────────
+// ─── Settings Tab ────────────────────────────────────────────
 
 function SettingsTab({ uid }: { uid: string }) {
-  const { profile, deleteAccount, signOut } = useAuth()
+  const { profile, deleteAccount, signOut, user } = useAuth()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const navigate = useNavigate()
@@ -570,13 +749,9 @@ function SettingsTab({ uid }: { uid: string }) {
   const handleDelete = async () => {
     setDeleting(true)
     try {
-      // Delete username mapping
-      if (profile?.username) {
-        await deleteDoc(doc(db, 'usernames', profile.username))
-      }
+      if (profile?.username) await deleteDoc(doc(db, 'usernames', profile.username))
 
-      // Delete user subcollections (links, analytics)
-      const linksDocs = await getDocs(collection(db, 'users', uid, 'links'))
+      const linksDocs     = await getDocs(collection(db, 'users', uid, 'links'))
       const analyticsDocs = await getDocs(collection(db, 'users', uid, 'analytics'))
       const batch = writeBatch(db)
       linksDocs.docs.forEach(d => batch.delete(d.ref))
@@ -586,36 +761,44 @@ function SettingsTab({ uid }: { uid: string }) {
       batch.delete(doc(db, 'users', uid, 'status', 'main'))
       await batch.commit()
 
-      // Delete Firebase Auth account
       await deleteAccount()
       navigate('/')
     } catch (e) {
       console.error('Delete failed:', e)
-      // If deleteUser fails (requires recent login), sign out instead
       await signOut()
       navigate('/')
     }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <Card variant="glass">
-        <h3 className="font-semibold mb-2">Account</h3>
-        <p className="text-sm text-text-muted mb-1">Email: {useAuth().user?.email}</p>
-        {profile?.username && <p className="text-sm text-text-muted">Username: @{profile.username}</p>}
+        <h3 className="font-semibold text-sm text-text-primary mb-3">Account info</h3>
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between">
+            <span className="text-text-muted">Email</span>
+            <span className="text-text-primary font-mono text-xs">{user?.email}</span>
+          </div>
+          {profile?.username && (
+            <div className="flex justify-between">
+              <span className="text-text-muted">Username</span>
+              <span className="text-text-primary">@{profile.username}</span>
+            </div>
+          )}
+        </div>
       </Card>
 
       <Card variant="glass" className="border border-error/20">
         <div className="flex items-center gap-3 mb-3">
-          <AlertTriangle size={20} className="text-error" />
-          <h3 className="font-semibold text-error">Danger Zone</h3>
+          <AlertTriangle size={18} className="text-error" />
+          <h3 className="font-semibold text-error text-sm">Danger Zone</h3>
         </div>
         <p className="text-sm text-text-muted mb-4">
-          Permanently delete your account, all your links, and analytics. This cannot be undone.
+          Permanently delete your account, all links, and analytics. This cannot be undone.
         </p>
 
         {!confirmDelete ? (
-          <Button variant="danger" onClick={() => setConfirmDelete(true)} icon={<Trash2 size={16} />}>
+          <Button variant="danger" onClick={() => setConfirmDelete(true)} icon={<Trash2 size={15} />}>
             Delete my account
           </Button>
         ) : (
@@ -623,7 +806,7 @@ function SettingsTab({ uid }: { uid: string }) {
             <p className="text-error text-sm font-medium">Are you absolutely sure?</p>
             <div className="flex gap-3">
               <Button variant="secondary" onClick={() => setConfirmDelete(false)} className="flex-1">Cancel</Button>
-              <Button variant="danger" onClick={handleDelete} loading={deleting} className="flex-1" icon={<Trash2 size={16} />}>
+              <Button variant="danger" onClick={handleDelete} loading={deleting} className="flex-1" icon={<Trash2 size={15} />}>
                 Yes, delete everything
               </Button>
             </div>

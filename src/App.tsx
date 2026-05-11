@@ -1,16 +1,23 @@
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from '@/contexts/AuthContext'
+import { ThemeProvider } from '@/contexts/ThemeContext'
 import { lazy, Suspense } from 'react'
 
-const LandingPage = lazy(() => import('@/pages/LandingPage'))
-const PublicProfile = lazy(() => import('@/pages/PublicProfile'))
-const AdminPage = lazy(() => import('@/pages/AdminPage'))
+const LandingPage    = lazy(() => import('@/pages/LandingPage'))
+const PublicProfile  = lazy(() => import('@/pages/PublicProfile'))
+const AdminPage      = lazy(() => import('@/pages/AdminPage'))
 const OnboardingPage = lazy(() => import('@/pages/OnboardingPage'))
 
 function Loader() {
   return (
     <div className="min-h-screen bg-base flex items-center justify-center">
-      <div className="w-10 h-10 border-2 border-neon-purple border-t-transparent rounded-full animate-spin" />
+      <div
+        className="w-9 h-9 rounded-full animate-spin"
+        style={{
+          border: '2px solid var(--color-border)',
+          borderTopColor: '#E8FF47',
+        }}
+      />
     </div>
   )
 }
@@ -38,8 +45,10 @@ const router = createBrowserRouter([
 
 export default function App() {
   return (
-    <AuthProvider>
-      <RouterProvider router={router} />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </ThemeProvider>
   )
 }
