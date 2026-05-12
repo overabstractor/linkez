@@ -9,6 +9,7 @@ import {
 
 interface Link {
   id: string; title: string; url: string; icon?: string
+  description?: string
   order: number; isActive: boolean; clicks: number
 }
 
@@ -95,6 +96,7 @@ export function LinkCard({ link, index, primaryColor }: LinkCardProps) {
   const isCustomIcon = link.icon?.startsWith('http') ?? false
   const platform = isCustomIcon ? null : resolvePlatform(link)
   const accentColor = platform?.color || primaryColor || '#a855f7'
+  const hasDescription = Boolean(link.description?.trim())
 
   const handleClick = () => {
     window.open(link.url, '_blank', 'noopener,noreferrer')
@@ -102,24 +104,24 @@ export function LinkCard({ link, index, primaryColor }: LinkCardProps) {
 
   return (
     <motion.button
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -2, transition: { duration: 0.18, ease: 'easeOut' } }}
-      whileTap={{ scale: 0.985 }}
+      transition={{ delay: index * 0.06, duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{ y: -2, transition: { duration: 0.15, ease: 'easeOut' } }}
+      whileTap={{ scale: 0.982 }}
       onClick={handleClick}
-      className="w-full rounded-2xl flex items-center gap-3.5 cursor-pointer text-left group"
+      className="w-full rounded-2xl flex items-center gap-4 cursor-pointer text-left group relative overflow-hidden"
       style={{
-        padding: '13px 16px',
+        padding: hasDescription ? '16px 18px' : '15px 18px',
         background: 'var(--surface-card)',
         border: '1px solid var(--surface-card-border)',
-        transition: 'background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
+        transition: 'background 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease',
       }}
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLButtonElement
         el.style.background = 'var(--surface-card-hover)'
-        el.style.borderColor = `${accentColor}2e`
-        el.style.boxShadow = `0 0 0 1px ${accentColor}12, 0 8px 24px rgba(0,0,0,0.15)`
+        el.style.borderColor = `${accentColor}40`
+        el.style.boxShadow = `0 0 0 1px ${accentColor}18, 0 8px 32px rgba(0,0,0,0.22), 0 0 48px ${accentColor}0c`
       }}
       onMouseLeave={(e) => {
         const el = e.currentTarget as HTMLButtonElement
@@ -128,42 +130,55 @@ export function LinkCard({ link, index, primaryColor }: LinkCardProps) {
         el.style.boxShadow = 'none'
       }}
     >
+      {/* Left accent bar — visible on hover */}
+      <div
+        className="absolute left-0 top-3.5 bottom-3.5 w-[3px] rounded-r-full opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+        style={{ background: accentColor }}
+      />
+
       {/* Platform icon */}
       {isCustomIcon ? (
         <div
-          className="w-10 h-10 rounded-xl overflow-hidden shrink-0"
+          className="w-12 h-12 rounded-xl overflow-hidden shrink-0"
           style={{ background: '#1a1a1a' }}
         >
           <img src={link.icon} className="w-full h-full object-cover" alt="" />
         </div>
       ) : platform ? (
         <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105"
+          className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105"
           style={{
-            backgroundColor: `${platform.color}18`,
+            backgroundColor: `${platform.color}1c`,
             color: platform.color,
           }}
         >
-          <platform.icon size={19} />
+          <platform.icon size={22} />
         </div>
       ) : (
         <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+          className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
           style={{ background: 'var(--surface-card-hover)' }}
         >
-          <ExternalLink size={17} style={{ color: 'var(--color-text-muted)' }} />
+          <ExternalLink size={20} style={{ color: 'var(--color-text-muted)' }} />
         </div>
       )}
 
-      {/* Title */}
-      <span className="flex-1 font-semibold text-sm text-text-primary truncate transition-colors duration-150">
-        {link.title}
-      </span>
+      {/* Content */}
+      <div className="flex-1 min-w-0">
+        <span className="block font-semibold text-base text-text-primary leading-snug">
+          {link.title}
+        </span>
+        {hasDescription && (
+          <span className="block text-sm text-text-secondary mt-1.5 leading-relaxed whitespace-normal">
+            {link.description}
+          </span>
+        )}
+      </div>
 
-      {/* Arrow icon — fades in on hover */}
+      {/* Arrow — semi-visible at rest, full on hover */}
       <ArrowUpRight
-        size={15}
-        className="shrink-0 transition-all duration-200 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0"
+        size={18}
+        className="shrink-0 transition-all duration-200 opacity-20 group-hover:opacity-100 translate-x-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         style={{ color: accentColor }}
       />
     </motion.button>

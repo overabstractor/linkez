@@ -12,6 +12,7 @@ import type { UserProfile } from '@/contexts/AuthContext'
 
 interface Link {
   id: string; title: string; url: string; icon?: string
+  description?: string
   order: number; isActive: boolean; clicks: number
 }
 
@@ -101,8 +102,8 @@ export default function PublicProfile() {
         <div
           className="w-9 h-9 rounded-full animate-spin"
           style={{
-            border: '2px solid rgba(255,255,255,0.06)',
-            borderTopColor: '#E8FF47',
+            border: '2px solid var(--color-border)',
+            borderTopColor: 'var(--color-accent)',
           }}
         />
       </div>
@@ -136,11 +137,11 @@ export default function PublicProfile() {
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-base">
-      {/* Subtle top spotlight using primary color */}
+      {/* Top spotlight using primary color */}
       <div
-        className="fixed top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none"
+        className="fixed top-0 left-1/2 -translate-x-1/2 w-[700px] h-[500px] pointer-events-none"
         style={{
-          background: `radial-gradient(ellipse at 50% 0%, ${primaryColor}18 0%, transparent 70%)`,
+          background: `radial-gradient(ellipse at 50% 0%, ${primaryColor}22 0%, transparent 65%)`,
         }}
       />
 
@@ -154,9 +155,17 @@ export default function PublicProfile() {
         })}
 
         {links.length > 0 && (
-          <LinkList links={links} userId="owner"
-            cardStyle={(profile.cardStyle as 'glass' | 'solid' | 'outline' | 'graffiti') || 'glass'}
-            primaryColor={profile.primaryColor || '#a855f7'} />
+          <div>
+            {/* Subtle section divider */}
+            <div className="flex items-center gap-3 mb-5 px-1">
+              <div className="flex-1 h-px" style={{ background: 'linear-gradient(to right, transparent, var(--color-border, rgba(255,255,255,0.06)))' }} />
+              <div className="w-1 h-1 rounded-full" style={{ background: 'var(--color-border, rgba(255,255,255,0.08))' }} />
+              <div className="flex-1 h-px" style={{ background: 'linear-gradient(to left, transparent, var(--color-border, rgba(255,255,255,0.06)))' }} />
+            </div>
+            <LinkList links={links} userId="owner"
+              cardStyle={(profile.cardStyle as 'glass' | 'solid' | 'outline' | 'graffiti') || 'glass'}
+              primaryColor={profile.primaryColor || '#a855f7'} />
+          </div>
         )}
 
         {(profile as { socialPosition?: string }).socialPosition === 'bottom' && profile.socialLinks && (

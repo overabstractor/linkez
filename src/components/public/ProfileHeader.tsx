@@ -95,96 +95,76 @@ export function ProfileHeader({ profile }: { profile: ProfileData }) {
   const initial = profile.displayName?.[0]?.toUpperCase() ?? '?'
 
   return (
-    <header className="pt-10 pb-4">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="rounded-3xl overflow-hidden"
-        style={{
-          background: `linear-gradient(160deg, ${color}0d 0%, transparent 55%)`,
-          border: `1px solid ${color}1a`,
-          borderTop: `2.5px solid ${color}`,
-        }}
-      >
-        <div className="flex flex-col items-center text-center px-6 pt-9 pb-8 gap-0">
-
-          {/* Avatar */}
-          <div className="relative mb-5">
-            {/* Conic-gradient ring */}
-            <div
-              className="w-24 h-24 rounded-full p-[2.5px]"
-              style={{
-                background: `conic-gradient(from 90deg, ${color}, ${color}44, ${color}aa, ${color})`,
-              }}
-            >
+    <motion.header
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+      className="pt-14 pb-8 flex flex-col items-center text-center gap-5"
+    >
+      {/* Avatar */}
+      <div className="relative">
+        <div
+          className="w-24 h-24 rounded-full"
+          style={{
+            padding: '2.5px',
+            background: `conic-gradient(from 0deg, ${color}, ${color}44, ${color}99, ${color})`,
+          }}
+        >
+          <div
+            className="w-full h-full rounded-full overflow-hidden"
+            style={{ padding: '2.5px', background: 'var(--color-base)' }}
+          >
+            {profile.avatarUrl ? (
+              <img
+                src={profile.avatarUrl}
+                alt={profile.displayName}
+                className="w-full h-full rounded-full object-cover"
+              />
+            ) : (
               <div
-                className="w-full h-full rounded-full p-[2px]"
-                style={{ background: '#080808' }}
+                className="w-full h-full rounded-full flex items-center justify-center text-2xl font-bold"
+                style={{ background: `${color}18`, color }}
               >
-                {profile.avatarUrl ? (
-                  <img
-                    src={profile.avatarUrl}
-                    alt={profile.displayName}
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                ) : (
-                  <div
-                    className="w-full h-full rounded-full flex items-center justify-center text-2xl font-bold"
-                    style={{ background: `${color}14`, color }}
-                  >
-                    {initial}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Live badge */}
-            {profile.isLive && (
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2">
-                <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full whitespace-nowrap font-bold uppercase tracking-widest"
-                  style={{
-                    background: 'rgba(239,68,68,0.15)',
-                    border: '1px solid rgba(239,68,68,0.3)',
-                    color: '#ef4444',
-                    fontSize: '9px',
-                    letterSpacing: '0.1em',
-                  }}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse-glow shrink-0" />
-                  Live
-                </span>
+                {initial}
               </div>
             )}
           </div>
-
-          {/* Name */}
-          <h1 className="font-graffiti text-[1.65rem] font-extrabold tracking-tight text-text-primary leading-none">
-            {profile.displayName}
-          </h1>
-
-          {/* Accent divider */}
-          <div
-            className="w-5 h-[2px] rounded-full mt-3 mb-3.5"
-            style={{ background: color, opacity: 0.6 }}
-          />
-
-          {/* Bio */}
-          {profile.bio && (
-            <p className="text-sm text-text-secondary max-w-[17rem] leading-relaxed">
-              {profile.bio}
-            </p>
-          )}
-
-          {/* Social icons */}
-          {showAtTop && profile.socialLinks && profile.socialLinks.length > 0 && (
-            <div className="mt-5">
-              <SocialIconsRow socialLinks={profile.socialLinks} primaryColor={color} />
-            </div>
-          )}
         </div>
-      </motion.div>
-    </header>
+
+        {profile.isLive && (
+          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap">
+            <span
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold uppercase tracking-widest"
+              style={{
+                background: 'rgba(239,68,68,0.15)',
+                border: '1px solid rgba(239,68,68,0.35)',
+                color: '#ef4444',
+                fontSize: '9px',
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />
+              Live
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Name + Bio */}
+      <div className="flex flex-col items-center gap-2.5">
+        <h1 className="font-graffiti text-[1.65rem] font-extrabold tracking-tight text-text-primary leading-none">
+          {profile.displayName}
+        </h1>
+        {profile.bio && (
+          <p className="text-[0.875rem] text-text-secondary max-w-[15rem] leading-relaxed">
+            {profile.bio}
+          </p>
+        )}
+      </div>
+
+      {/* Social icons */}
+      {showAtTop && profile.socialLinks && profile.socialLinks.length > 0 && (
+        <SocialIconsRow socialLinks={profile.socialLinks} primaryColor={color} />
+      )}
+    </motion.header>
   )
 }

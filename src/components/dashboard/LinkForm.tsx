@@ -12,6 +12,7 @@ import { uploadImage } from '@/utils/upload'
 
 interface Link {
   id: string; title: string; url: string; icon?: string
+  description?: string
   order: number; isActive: boolean; clicks: number
 }
 
@@ -90,6 +91,7 @@ export function LinkForm({ link, onSubmit, onClose }: LinkFormProps) {
   const { user } = useAuth()
   const [title, setTitle] = useState(link?.title || '')
   const [url, setUrl] = useState(link?.url || '')
+  const [description, setDescription] = useState(link?.description || '')
   const [selectedIcon, setSelectedIcon] = useState(link?.icon || 'auto')
   const [isActive, setIsActive] = useState(link?.isActive ?? true)
   const [showIconPicker, setShowIconPicker] = useState(false)
@@ -146,6 +148,7 @@ export function LinkForm({ link, onSubmit, onClose }: LinkFormProps) {
         url: url.startsWith('http') ? url : `https://${url}`,
         isActive,
         icon: effectiveIcon,
+        description: description.trim() || '',
       }
       await onSubmit(data as Partial<Link>)
       onClose()
@@ -188,6 +191,23 @@ export function LinkForm({ link, onSubmit, onClose }: LinkFormProps) {
             <input type="text" value={title} onChange={e => setTitle(e.target.value)}
               className="w-full px-4 py-3 bg-surface rounded-lg border border-border focus:border-neon-purple focus:outline-none text-text-primary"
               placeholder="My Twitch Channel" maxLength={100} />
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-sm text-text-secondary mb-1.5">
+              Description
+              <span className="ml-1.5 text-text-muted text-xs font-normal">(optional)</span>
+            </label>
+            <textarea
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              className="w-full px-4 py-3 bg-surface rounded-lg border border-border focus:border-neon-purple focus:outline-none text-text-primary text-sm resize-none"
+              placeholder="Brief description of what this link is about"
+              maxLength={120}
+              rows={2}
+            />
+            <p className="text-xs text-text-muted mt-1 text-right">{description.length}/120</p>
           </div>
 
           {/* Icon */}
