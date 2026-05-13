@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion'
+import { doc, setDoc, increment } from 'firebase/firestore'
+import { db } from '@/config/firebase'
 import {
   SiDiscord, SiTiktok, SiTwitch, SiYoutube, SiInstagram, SiX, SiGithub,
   SiKick, SiSpotify, SiReddit, SiFacebook, SiPatreon, SiSnapchat, SiThreads,
@@ -20,6 +22,7 @@ interface ProfileData {
   primaryColor?: string
   socialLinks?: SocialLinkData[]
   socialPosition?: 'top' | 'bottom'
+  userId?: string
 }
 
 const ICONS: Record<
@@ -52,12 +55,22 @@ const ICONS: Record<
 export function SocialIconsRow({
   socialLinks,
   primaryColor,
+  userId,
 }: {
   socialLinks: SocialLinkData[]
   primaryColor?: string
+  userId?: string
 }) {
   const visible = socialLinks.filter((s) => s.url && s.url.length > 3 && s.isActive !== false)
   if (visible.length === 0) return null
+
+  const trackClick = (platform: string) => {
+    if (!userId) return
+    const today = new Date().toISOString().split('T')[0]
+    setDoc(doc(db, 'users', userId, 'analytics', today), {
+      [`clicks.social_${platform}`]: increment(1),
+    }, { merge: true }).catch(() => {})
+  }
 
   return (
     <div className="flex items-center justify-center gap-2 flex-wrap">
@@ -74,6 +87,7 @@ export function SocialIconsRow({
             target="_blank"
             rel="noopener noreferrer"
             title={s.platform}
+            onClick={() => trackClick(s.platform.toLowerCase())}
             className="w-9 h-9 rounded-2xl flex items-center justify-center transition-all duration-200 hover:scale-110 hover:brightness-125"
             style={{
               color,
@@ -89,7 +103,7 @@ export function SocialIconsRow({
   )
 }
 
-export function ProfileHeader({ profile }: { profile: ProfileData }) {
+export function ProfileHeader({ profile, userId }: { profile: ProfileData; userId?: string }) {
   const color = profile.primaryColor || '#a855f7'
   const showAtTop = !profile.socialPosition || profile.socialPosition === 'top'
   const initial = profile.displayName?.[0]?.toUpperCase() ?? '?'
@@ -163,7 +177,7 @@ export function ProfileHeader({ profile }: { profile: ProfileData }) {
 
       {/* Social icons */}
       {showAtTop && profile.socialLinks && profile.socialLinks.length > 0 && (
-        <SocialIconsRow socialLinks={profile.socialLinks} primaryColor={color} />
+        <SocialIconsRow socialLinks={profile.socialLinks} primaryColor={color} userId={userId} />
       )}
     </motion.header>
   )

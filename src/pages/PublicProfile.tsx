@@ -22,6 +22,7 @@ export default function PublicProfile() {
   const [links, setLinks] = useState<Link[]>([])
   const [livePlatforms, setLivePlatforms] = useState<string[]>([])
   const [liveUsernames, setLiveUsernames] = useState<Record<string, string>>({})
+  const [userId, setUserId] = useState<string>('')
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
 
@@ -42,6 +43,7 @@ export default function PublicProfile() {
         const usernameSnap = await getDoc(doc(db, 'usernames', username.toLowerCase()))
         if (!usernameSnap.exists()) { setNotFound(true); setLoading(false); return }
         const uid = usernameSnap.data().uid as string
+        setUserId(uid)
 
         // Load profile
         const profileSnap = await getDoc(doc(db, 'users', uid, 'profile', 'main'))
@@ -146,7 +148,7 @@ export default function PublicProfile() {
       />
 
       <div className="relative z-10 max-w-lg mx-auto px-4 pb-12">
-        <ProfileHeader profile={{ ...profile, isLive: livePlatforms.length > 0 }} />
+        <ProfileHeader profile={{ ...profile, isLive: livePlatforms.length > 0 }} userId={userId} />
 
         {livePlatforms.map(platform => {
           const streamUser = liveUsernames[platform]
@@ -162,7 +164,7 @@ export default function PublicProfile() {
               <div className="w-1 h-1 rounded-full" style={{ background: 'var(--color-border, rgba(255,255,255,0.08))' }} />
               <div className="flex-1 h-px" style={{ background: 'linear-gradient(to left, transparent, var(--color-border, rgba(255,255,255,0.06)))' }} />
             </div>
-            <LinkList links={links} userId="owner"
+            <LinkList links={links} userId={userId}
               cardStyle={(profile.cardStyle as 'glass' | 'solid' | 'outline' | 'graffiti') || 'glass'}
               primaryColor={profile.primaryColor || '#a855f7'} />
           </div>
@@ -170,7 +172,7 @@ export default function PublicProfile() {
 
         {(profile as { socialPosition?: string }).socialPosition === 'bottom' && profile.socialLinks && (
           <div className="mt-6">
-            <SocialIconsRow socialLinks={profile.socialLinks} />
+            <SocialIconsRow socialLinks={profile.socialLinks} userId={userId} />
           </div>
         )}
 

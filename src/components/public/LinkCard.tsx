@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion'
+import { doc, updateDoc, setDoc, increment } from 'firebase/firestore'
+import { db } from '@/config/firebase'
 import { ExternalLink, Mail, ShoppingBag, Music, ArrowUpRight } from 'lucide-react'
 import {
   SiDiscord, SiTiktok, SiTwitch, SiYoutube, SiInstagram, SiX,
@@ -99,6 +101,13 @@ export function LinkCard({ link, index, primaryColor }: LinkCardProps) {
   const hasDescription = Boolean(link.description?.trim())
 
   const handleClick = () => {
+    if (userId) {
+      const today = new Date().toISOString().split('T')[0]
+      updateDoc(doc(db, 'users', userId, 'links', link.id), { clicks: increment(1) }).catch(() => {})
+      setDoc(doc(db, 'users', userId, 'analytics', today), {
+        [`clicks.${link.id}`]: increment(1),
+      }, { merge: true }).catch(() => {})
+    }
     window.open(link.url, '_blank', 'noopener,noreferrer')
   }
 
