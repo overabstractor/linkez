@@ -94,7 +94,7 @@ function resolvePlatform(link: { url: string; icon?: string }): PlatformInfo | n
   return detectPlatform(link.url)
 }
 
-export function LinkCard({ link, index, primaryColor }: LinkCardProps) {
+export function LinkCard({ link, index, userId, primaryColor }: LinkCardProps) {
   const isCustomIcon = link.icon?.startsWith('http') ?? false
   const platform = isCustomIcon ? null : resolvePlatform(link)
   const accentColor = platform?.color || primaryColor || '#a855f7'
