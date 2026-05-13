@@ -671,11 +671,27 @@ function ProfileTab({ uid, onSave }: { uid: string; onSave: () => void }) {
 
 function AnalyticsTab({ uid }: { uid: string }) {
   const [data, setData] = useState<{ date: string; views: number; clicks: Record<string, number> }[]>([])
+  const [linkTitles, setLinkTitles] = useState<Record<string, string>>({})
+  const [socialPlatforms, setSocialPlatforms] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    getDocs(query(collection(db, 'users', uid, 'analytics'), orderBy('date', 'desc'))).then(snap => {
-      setData(snap.docs.slice(0, 30).map(d => d.data() as { date: string; views: number; clicks: Record<string, number> }))
+    Promise.all([
+      getDocs(query(collection(db, 'users', uid, 'analytics'), orderBy('date', 'desc'))),
+      getDocs(collection(db, 'users', uid, 'links')),
+      getDoc(doc(db, 'users', uid, 'profile', 'main')),
+    ]).then(([analyticsSnap, linksSnap, profileSnap]) => {
+      setData(analyticsSnap.docs.slice(0, 30).map(d => d.data() as { date: string; views: number; clicks: Record<string, number> }))
+
+      const titles: Record<string, string> = {}
+      linksSnap.docs.forEach(d => { titles[d.id] = (d.data() as { title?: string }).title || d.id })
+      setLinkTitles(titles)
+
+      const profile = profileSnap.data() as { socialLinks?: { platform: string; isActive?: boolean }[] } | undefined
+      setSocialPlatforms(
+        (profile?.socialLinks || []).filter(s => s.isActive !== false).map(s => s.platform.toLowerCase())
+      )
+
       setLoading(false)
     }).catch(() => setLoading(false))
   }, [uid])
@@ -685,6 +701,49 @@ function AnalyticsTab({ uid }: { uid: string }) {
   const totalViews  = data.reduce((s, d) => s + (d.views || 0), 0)
   const totalClicks = data.reduce((s, d) => s + Object.values(d.clicks || {}).reduce((a, b) => a + b, 0), 0)
   const ctr = totalViews > 0 ? ((totalClicks / totalViews) * 100).toFixed(1) : '0.0'
+
+  // Aggregate all clicks across all 30 days into a single map
+  const clicksByKey: Record<string, number> = {}
+  for (const day of data) {
+    for (const [key, count] of Object.entries(day.clicks || {})) {
+      clicksByKey[key] = (clicksByKey[key] || 0) + count
+    }
+  }
+
+  type BreakdownEntry = { label: string; clicks: number; type: 'link' | 'social' }
+  const breakdown: BreakdownEntry[] = []
+
+  for (const [id, title] of Object.entries(linkTitles)) {
+    breakdown.push({ label: title, clicks: clicksByKey[id] || 0, type: 'link' })
+  }
+
+  for (const platform of socialPlatforms) {
+    breakdown.push({
+      label: platform.charAt(0).toUpperCase() + platform.slice(1),
+      clicks: clicksByKey[`social_${platform}`] || 0,
+      type: 'social',
+    })
+  }
+
+  // Include orphaned keys (analytics data for deleted links/platforms)
+  const knownKeys = new Set([
+    ...Object.keys(linkTitles),
+    ...socialPlatforms.map(p => `social_${p}`),
+  ])
+  for (const [key, clicks] of Object.entries(clicksByKey)) {
+    if (!knownKeys.has(key) && clicks > 0) {
+      const isSocial = key.startsWith('social_')
+      breakdown.push({
+        label: isSocial ? key.slice(7).charAt(0).toUpperCase() + key.slice(8) : key,
+        clicks,
+        type: isSocial ? 'social' : 'link',
+      })
+    }
+  }
+
+  breakdown.sort((a, b) => b.clicks - a.clicks)
+  const maxClicks = Math.max(...breakdown.map(e => e.clicks), 1)
+  const hasAnyClicks = breakdown.some(e => e.clicks > 0)
 
   return (
     <div className="space-y-5">
@@ -700,7 +759,7 @@ function AnalyticsTab({ uid }: { uid: string }) {
           <div className="flex flex-col gap-1">
             <MousePointerClick size={18} className="text-neon-lime mb-1" />
             <p className="text-2xl font-bold text-text-primary">{totalClicks.toLocaleString()}</p>
-            <p className="text-xs text-text-muted">Link clicks</p>
+            <p className="text-xs text-text-muted">Total clicks</p>
           </div>
         </Card>
         <Card variant="glass">
@@ -711,6 +770,43 @@ function AnalyticsTab({ uid }: { uid: string }) {
           </div>
         </Card>
       </div>
+
+      {hasAnyClicks && (
+        <Card variant="glass">
+          <h3 className="font-semibold text-sm text-text-primary mb-4">Clicks by source</h3>
+          <div className="space-y-3">
+            {breakdown.filter(e => e.clicks > 0).map((entry, i) => (
+              <div key={i}>
+                <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <span
+                      className="shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
+                      style={entry.type === 'social'
+                        ? { background: 'rgba(168,85,247,0.15)', color: '#a855f7' }
+                        : { background: 'rgba(232,255,71,0.12)', color: '#E8FF47' }}
+                    >
+                      {entry.type === 'social' ? 'Social' : 'Link'}
+                    </span>
+                    <span className="text-xs text-text-secondary truncate">{entry.label}</span>
+                  </div>
+                  <span className="text-xs font-bold text-text-primary shrink-0 ml-3 tabular-nums">
+                    {entry.clicks.toLocaleString()}
+                  </span>
+                </div>
+                <div className="h-1 rounded-full" style={{ background: 'var(--surface-card-hover)' }}>
+                  <div
+                    className="h-1 rounded-full transition-all duration-500"
+                    style={{
+                      width: `${(entry.clicks / maxClicks) * 100}%`,
+                      background: entry.type === 'social' ? '#a855f7' : '#E8FF47',
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <Card variant="glass">
         <h3 className="font-semibold text-sm text-text-primary mb-4">Last 30 days</h3>
